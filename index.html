@@ -183,6 +183,7 @@
   .missed{list-style:none;padding:0;margin:14px 0 0}
   .missed li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
   .missed li:first-child{border-top:0}
+  .missed li.sub{display:block;font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding-top:14px}
   .missed .ipa{color:var(--muted);font-weight:700;white-space:nowrap}
 
   /* bottom nav */
@@ -250,9 +251,9 @@
             <path d="M226 180 C212 158 178 142 148 139 C126 137 108 144 102 154 C97 164 104 174 116 180 C140 192 190 192 226 180 Z"
                   fill="#fb7185" stroke="#be123c" stroke-width="3" stroke-linejoin="round"/>
             <!-- the small gap -->
-            <path d="M172 127 L172 140" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round"/>
-            <path d="M167 130 L172 125 L177 130" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M167 137 L172 142 L177 137" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M172 129 L172 141" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round"/>
+            <path d="M167 132 L172 127 L177 132" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M167 138 L172 143 L177 138" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- air out of the lips -->
             <path d="M44 150 L14 150" stroke="#4f46e5" stroke-width="3.5" stroke-linecap="round"/>
             <path d="M24 143 L13 150 L24 157" fill="none" stroke="#4f46e5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -342,7 +343,7 @@
     <div id="t-intro" class="card">
       <h2>Short test</h2>
       <p class="lead">8 questions on the sounds you have studied. No right or wrong until the end.</p>
-      <p>You will hear a word and pick its sound. Some questions ask for two sounds: the consonant and the vowel.</p>
+      <p>Each question shows a word. Tap ▶ to hear it, then pick its sound. Some questions ask for two sounds: the consonant and the vowel.</p>
       <button class="btn primary wide" id="t-start" type="button" style="margin-top:14px">Start test</button>
     </div>
 
@@ -853,6 +854,12 @@
         li.innerHTML = "<span>" + k + "</span><span class='ipa'>" + bySound[k] + (bySound[k]>1?" misses":" miss") + "</span>";
         ul.appendChild(li);
       });
+      if(t.misses.length){
+        var head = document.createElement("li");
+        head.className = "sub";
+        head.textContent = "Words you missed";
+        ul.appendChild(head);
+      }
       t.misses.slice(0,4).forEach(function(m){
         var li = document.createElement("li");
         li.innerHTML = "<span>" + m.w + "</span><span class='ipa'>/" + m.ipa + "/</span>";
