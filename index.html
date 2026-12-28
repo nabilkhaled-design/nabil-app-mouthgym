@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>Mouth Gym - English sounds</title>
+<style>
+  :root{
+    --bg:#eef1f8;
+    --card:#ffffff;
+    --ink:#151a2d;
+    --muted:#5b6478;
+    --line:#dfe4f0;
+    --accent:#4f46e5;
+    --accent-soft:#ece9ff;
+    --good:#0f9d63;
+    --good-soft:#e2f7ee;
+    --bad:#d92d20;
+    --bad-soft:#fdecea;
+    --warn:#b45309;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+    font-size:17px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    user-select:none;
+  }
+  .app{max-width:560px;margin:0 auto;padding:0 14px 104px}
+  header.top{
+    padding:18px 4px 10px;
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  }
+  header.top h1{font-size:24px;margin:0;letter-spacing:-.3px}
+  header.top .sub{color:var(--muted);font-size:14px;font-weight:600}
+
+  .panel{display:none;animation:fade .18s ease-out}
+  .panel.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .card h2{margin:0 0 4px;font-size:18px}
+  .card p{margin:8px 0 0;color:var(--muted)}
+  .lead{color:var(--ink)!important;font-size:17px}
+
+  /* sound chips */
+  .chips{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .chip{
+    position:relative;
+    border:1px solid var(--line);
+    background:#f7f8fc;
+    color:#9aa3b8;
+    border-radius:12px;
+    min-height:50px;
+    font-size:17px;
+    font-weight:700;
+    font-family:inherit;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+  }
+  .chip.ready{background:var(--accent-soft);border-color:#c9c2ff;color:#3b32b8}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.28)}
+  .chip.locked{opacity:.85}
+  .chip .dot{position:absolute;top:6px;right:7px;width:6px;height:6px;border-radius:50%;background:#c2c9da}
+  .chip.ready .dot{background:var(--accent)}
+  .chip.active .dot{background:#fff}
+
+  /* sound detail */
+  .sym-row{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .sym{
+    font-size:56px;font-weight:700;line-height:1;
+    letter-spacing:-1px;color:var(--accent);
+  }
+  .sym-name{font-size:15px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .mouth-wrap{background:#f7f9ff;border:1px solid var(--line);border-radius:16px;padding:6px;margin:10px 0 6px}
+  .mouth{width:100%;height:auto;display:block}
+  .legend{list-style:none;padding:0;margin:8px 0 0;font-size:15px;color:var(--muted)}
+  .legend li{display:flex;gap:8px;padding:5px 0;border-top:1px dashed var(--line)}
+  .legend li:first-child{border-top:0}
+  .legend b{color:var(--ink);font-weight:700;min-width:64px}
+
+  .btn{
+    font:inherit;font-weight:700;border-radius:14px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);padding:15px 18px;min-height:56px;
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;
+    transition:transform .06s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 20px rgba(79,70,229,.22)}
+  .btn.wide{width:100%}
+  .btn.ghost{background:#f7f8fc}
+  .btn:disabled{opacity:.45}
+
+  .play{
+    width:56px;height:56px;min-height:56px;border-radius:50%;
+    border:1px solid #c9c2ff;background:var(--accent-soft);color:#3b32b8;
+    font-size:20px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;
+  }
+  .play:active{transform:scale(.95)}
+
+  .word-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .word{
+    display:flex;align-items:center;gap:12px;
+    border:1px solid var(--line);border-radius:16px;padding:10px 12px;background:#fbfcff;
+  }
+  .word .w{font-size:22px;font-weight:700;flex:1}
+  .word .ipa{font-size:18px;color:var(--muted);font-weight:600;white-space:nowrap}
+
+  .tip{
+    margin-top:12px;background:#fff8ec;border:1px solid #f6dfb8;border-radius:14px;padding:12px 14px;
+    font-size:15px;color:#7a4b0b;
+  }
+  .tip b{color:#5d3a06}
+
+  /* practice / test */
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;font-size:14px;font-weight:700;color:var(--muted)}
+  .hud .pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+  .hud .score{color:var(--accent)}
+
+  .prompt{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;text-align:center}
+  .prompt .q{font-size:15px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .prompt .target{font-size:40px;font-weight:800;letter-spacing:-.5px;margin:2px 0 12px}
+  .prompt .target small{display:block;font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-top:4px}
+  .prompt .row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+
+  .keys{margin-top:12px}
+  .keys .label{font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 2px 8px}
+  .keygrid{display:grid;gap:8px}
+  .keygrid.v{grid-template-columns:repeat(3,1fr)}
+  .keygrid.c{grid-template-columns:repeat(4,1fr)}
+  .key{
+    font-family:inherit;font-size:20px;font-weight:700;
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:14px;min-height:60px;cursor:pointer;
+  }
+  .key:active{transform:scale(.97)}
+  .key.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+  .key.good{background:var(--good);border-color:var(--good);color:#fff}
+  .key.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+  .feedback{
+    margin-top:12px;border-radius:14px;padding:13px 15px;font-weight:700;font-size:16px;
+    display:none;
+  }
+  .feedback.ok{display:block;background:var(--good-soft);color:#0a6a44;border:1px solid #bfe9d5}
+  .feedback.no{display:block;background:var(--bad-soft);color:#9b1c13;border:1px solid #f6c9c4}
+  .feedback .ipa{font-weight:800;white-space:nowrap}
+
+  .built{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.07em}
+  .built .bar{flex:1;height:7px;border-radius:99px;background:#e6e9f4;overflow:hidden}
+  .built .bar i{display:block;height:100%;width:4.5%;background:var(--accent)}
+
+  /* results */
+  .score-ring{
+    width:170px;height:170px;border-radius:50%;margin:6px auto 4px;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    background:conic-gradient(var(--accent) var(--p), #e6e9f4 0);
+  }
+  .score-ring .inner{
+    width:134px;height:134px;border-radius:50%;background:#fff;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+  }
+  .score-ring .pct{font-size:40px;font-weight:800;line-height:1}
+  .score-ring .of{font-size:13px;font-weight:700;color:var(--muted);margin-top:4px}
+  .counts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .count{border-radius:14px;padding:12px;text-align:center}
+  .count.good{background:var(--good-soft);color:#0a6a44}
+  .count.bad{background:var(--bad-soft);color:#9b1c13}
+  .count .n{font-size:26px;font-weight:800;line-height:1.1}
+  .count .l{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+  .missed{list-style:none;padding:0;margin:14px 0 0}
+  .missed li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+  .missed li:first-child{border-top:0}
+  .missed .ipa{color:var(--muted);font-weight:700;white-space:nowrap}
+
+  /* bottom nav */
+  nav.tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    background:rgba(255,255,255,.96);
+    backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    display:grid;grid-template-columns:repeat(3,1fr);
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    max-width:560px;margin:0 auto;
+  }
+  nav.tabs button{
+    font:inherit;font-weight:800;font-size:14px;letter-spacing:.02em;
+    background:transparent;border:0;color:#8b93a7;cursor:pointer;
+    min-height:58px;border-radius:14px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  }
+  nav.tabs button .ico{display:block;width:22px;height:22px}
+  nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
+
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);
+    background:#151a2d;color:#fff;font-size:15px;font-weight:600;
+    padding:12px 16px;border-radius:12px;opacity:0;pointer-events:none;
+    transition:opacity .2s, transform .2s;max-width:88%;text-align:center;z-index:30;
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  footer.credit{padding:6px 4px 18px;color:#8b93a7;font-size:13px;font-weight:700;text-align:center}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Mouth Gym</h1>
+    <span class="sub">44 English sounds</span>
+  </header>
+
+  <!-- LEARN -->
+  <section id="panel-learn" class="panel on">
+    <div id="sound-ready">
+      <div class="card">
+        <div class="sym-row">
+          <div class="sym" id="d-sym">/ɪ/</div>
+          <div>
+            <div class="sym-name" id="d-name">The short i</div>
+            <div style="font-size:15px;color:#5b6478;font-weight:600" id="d-hint">as in "it"</div>
+          </div>
+        </div>
+
+        <div class="mouth-wrap">
+          <svg class="mouth" viewBox="0 0 360 300" role="img" aria-label="Side view of the head for the short i: the front of the tongue is high with a small gap under the roof of the mouth, and the lips are relaxed and slightly spread">
+            <!-- head, side view, facing left -->
+            <path d="M178 16 C132 18 100 44 92 72 C86 90 84 100 78 108 C68 116 56 122 54 130 C53 136 62 138 70 140 C74 145 72 150 68 155 C66 162 70 168 78 172 C88 186 100 196 118 202 L150 208 C160 220 158 240 152 262 L258 262 C262 230 268 200 280 170 C300 130 305 70 270 42 C242 20 210 16 178 16 Z"
+                  fill="#f7f9ff" stroke="#222b45" stroke-width="6" stroke-linejoin="round"/>
+            <!-- roof of the mouth -->
+            <path d="M86 140 C112 118 172 112 206 124 C220 130 230 140 236 152" fill="none" stroke="#222b45" stroke-width="7" stroke-linecap="round"/>
+            <!-- upper teeth -->
+            <path d="M84 134 L100 140 L98 152 L82 146 Z" fill="#ffffff" stroke="#9aa6bd" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- lower teeth -->
+            <path d="M84 160 L100 158 L100 170 L84 172 Z" fill="#ffffff" stroke="#9aa6bd" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- tongue -->
+            <path d="M226 180 C212 158 178 142 148 139 C126 137 108 144 102 154 C97 164 104 174 116 180 C140 192 190 192 226 180 Z"
+                  fill="#fb7185" stroke="#be123c" stroke-width="3" stroke-linejoin="round"/>
+            <!-- the small gap -->
+            <path d="M172 127 L172 140" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round"/>
+            <path d="M167 130 L172 125 L177 130" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M167 137 L172 142 L177 137" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- air out of the lips -->
+            <path d="M44 150 L14 150" stroke="#4f46e5" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M24 143 L13 150 L24 157" fill="none" stroke="#4f46e5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <ul class="legend">
+          <li><b>Tongue</b><span>the front part is high, near the roof of the mouth.</span></li>
+          <li><b>Gap</b><span>small. The tongue comes close, but it never touches.</span></li>
+          <li><b>Lips</b><span>relaxed and a little spread. Do not round them.</span></li>
+          <li><b>Length</b><span>short. The sound stops quickly.</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>How to say it</h2>
+        <p class="lead">Lift the front of your tongue high, near the roof of your mouth, and leave a small gap. Keep your lips relaxed and a little spread, like the start of a small smile. Push the sound out short: <b>/ɪ/</b>, and stop it before it stretches.</p>
+        <p>It is not the long <b>/iː/</b>. In <b>/iː/</b> the tongue is higher and the sound is long. Compare <b>ship</b> /ʃɪp/ and <b>sheep</b> /ʃiːp/.</p>
+        <div class="row" style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn primary" id="play-sound" type="button">▶ Hear it in a word</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Three words</h2>
+        <p>Tap a word to hear it.</p>
+        <div class="word-list" id="words"></div>
+      </div>
+
+      <div class="card">
+        <h2>Ready to try?</h2>
+        <p>Drill this sound, or take a short test.</p>
+        <div style="display:grid;gap:10px;margin-top:12px">
+          <button class="btn primary wide" id="go-practice" type="button">Practice this sound</button>
+          <button class="btn wide" id="go-test" type="button">Test me</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sound-soon" class="card hidden">
+      <div class="built"><span>In build</span><span class="bar"><i></i></span><span>1 of 44</span></div>
+      <h2 style="margin-top:12px">This sound is not ready yet</h2>
+      <p>Only <b>/ɪ/</b> is built so far. Tap it above to open it. The other sounds follow once this shape is agreed.</p>
+      <button class="btn primary wide" id="open-ready" type="button" style="margin-top:12px">Open /ɪ/</button>
+    </div>
+
+    <div class="card">
+      <h2>All 44 sounds</h2>
+      <p>One is ready. The rest are placeholders for now.</p>
+      <div class="chips" id="chips" style="margin-top:12px"></div>
+    </div>
+
+    <footer class="credit">Producer: RN@2026</footer>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="panel-practice" class="panel">
+    <div class="hud">
+      <span class="pill" id="p-round">Round 1 of 10</span>
+      <span class="pill score" id="p-score">0 right</span>
+    </div>
+    <div id="p-drill">
+      <div class="prompt">
+        <div class="q" id="p-q">Tap the vowel sound in this word</div>
+        <div class="target" id="p-word">him<small id="p-tap">listening</small></div>
+        <div class="row">
+          <button class="play" id="p-play" type="button" aria-label="Hear the word">▶</button>
+          <span style="font-size:15px;color:#5b6478;font-weight:600">Hear it</span>
+        </div>
+      </div>
+      <div class="keys" id="p-keys"></div>
+      <div class="feedback" id="p-fb"></div>
+    </div>
+
+    <div id="p-done" class="card hidden">
+      <h2>Set done</h2>
+      <p id="p-done-line">You got 8 of 10.</p>
+      <div style="display:grid;gap:10px;margin-top:14px">
+        <button class="btn primary wide" id="p-again" type="button">Another set</button>
+        <button class="btn wide" id="p-back" type="button">Back to Learn</button>
+      </div>
+    </div>
+    <footer class="credit">Producer: RN@2026</footer>
+  </section>
+
+  <!-- TEST -->
+  <section id="panel-test" class="panel">
+    <div id="t-intro" class="card">
+      <h2>Short test</h2>
+      <p class="lead">8 questions on the sounds you have studied. No right or wrong until the end.</p>
+      <p>You will hear a word and pick its sound. Some questions ask for two sounds: the consonant and the vowel.</p>
+      <button class="btn primary wide" id="t-start" type="button" style="margin-top:14px">Start test</button>
+    </div>
+
+    <div id="t-run" class="hidden">
+      <div class="hud">
+        <span class="pill" id="t-prog">Question 1 of 8</span>
+        <span class="pill" id="t-mode">Sound</span>
+      </div>
+      <div class="prompt">
+        <div class="q" id="t-q">Tap the vowel sound in this word</div>
+        <div class="target" id="t-word">him<small id="t-tap">one tap answers it</small></div>
+        <div class="row">
+          <button class="play" id="t-play" type="button" aria-label="Hear the word">▶</button>
+        </div>
+      </div>
+      <div class="keys" id="t-keys"></div>
+    </div>
+
+    <div id="t-results" class="card hidden">
+      <h2 style="text-align:center;margin-bottom:2px">Your result</h2>
+      <div class="score-ring" id="t-ring" style="--p:0%">
+        <div class="inner">
+          <div class="pct" id="t-pct">0%</div>
+          <div class="of" id="t-of">0 of 8</div>
+        </div>
+      </div>
+      <div class="counts">
+        <div class="count good"><div class="n" id="t-right">0</div><div class="l">Right</div></div>
+        <div class="count bad"><div class="n" id="t-wrong">0</div><div class="l">Wrong</div></div>
+      </div>
+      <h2 style="margin-top:18px" id="t-missed-title">Sounds to drill</h2>
+      <ul class="missed" id="t-missed"></ul>
+      <div style="display:grid;gap:10px;margin-top:16px">
+        <button class="btn primary wide" id="t-drill" type="button">Drill what I missed</button>
+        <button class="btn wide" id="t-retake" type="button">Take the test again</button>
+        <button class="btn ghost wide" id="t-back" type="button">Back to Learn</button>
+      </div>
+    </div>
+    <footer class="credit">Producer: RN@2026</footer>
+  </section>
+
+  <nav class="tabs">
+    <button id="tab-learn" class="on" type="button">
+      <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>
+      Learn
+    </button>
+    <button id="tab-practice" type="button">
+      <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+      Practice
+    </button>
+    <button id="tab-test" type="button">
+      <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h4"/></svg>
+      Test
+    </button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- sounds ---------- */
+  // 44 English sounds. Only /ɪ/ is built.
+  var SOUNDS = [
+    {s:"iː", n:"long ee", ready:false},
+    {s:"ɪ",  n:"short i",  ready:true},
+    {s:"e",  n:"short e",  ready:false},
+    {s:"æ",  n:"short a",  ready:false},
+    {s:"ɑː", n:"long a",   ready:false},
+    {s:"ɒ",  n:"short o",  ready:false},
+    {s:"ɔː", n:"long aw",  ready:false},
+    {s:"ʊ",  n:"short u",  ready:false},
+    {s:"uː", n:"long oo",  ready:false},
+    {s:"ʌ",  n:"short uh", ready:false},
+    {s:"ɜː", n:"er",       ready:false},
+    {s:"ə",  n:"schwa",    ready:false},
+    {s:"eɪ", n:"ay",       ready:false},
+    {s:"aɪ", n:"eye",      ready:false},
+    {s:"ɔɪ", n:"oy",       ready:false},
+    {s:"aʊ", n:"ow",       ready:false},
+    {s:"əʊ", n:"oh",       ready:false},
+    {s:"ɪə", n:"ear",      ready:false},
+    {s:"eə", n:"air",      ready:false},
+    {s:"ʊə", n:"oor",      ready:false},
+    {s:"p",  n:"p",        ready:false},
+    {s:"b",  n:"b",        ready:false},
+    {s:"t",  n:"t",        ready:false},
+    {s:"d",  n:"d",        ready:false},
+    {s:"k",  n:"k",        ready:false},
+    {s:"ɡ",  n:"hard g",   ready:false},
+    {s:"tʃ", n:"ch",       ready:false},
+    {s:"dʒ", n:"j",        ready:false},
+    {s:"f",  n:"f",        ready:false},
+    {s:"v",  n:"v",        ready:false},
+    {s:"θ",  n:"th (thin)",ready:false},
+    {s:"ð",  n:"th (this)",ready:false},
+    {s:"s",  n:"s",        ready:false},
+    {s:"z",  n:"z",        ready:false},
+    {s:"ʃ",  n:"sh",       ready:false},
+    {s:"ʒ",  n:"zh",       ready:false},
+    {s:"h",  n:"h",        ready:false},
+    {s:"m",  n:"m",        ready:false},
+    {s:"n",  n:"n",        ready:false},
+    {s:"ŋ",  n:"ng",       ready:false},
+    {s:"l",  n:"l",        ready:false},
+    {s:"r",  n:"r",        ready:false},
+    {s:"j",  n:"y",        ready:false},
+    {s:"w",  n:"w",        ready:false}
+  ];
+
+  // Word bank for /ɪ/. c = first consonant, only when it sits right before the vowel.
+  var BANK = [
+    {w:"it",     ipa:"ɪt",     c:null},
+    {w:"him",    ipa:"hɪm",    c:"h"},
+    {w:"rib",    ipa:"rɪb",    c:"r"},
+    {w:"sit",    ipa:"sɪt",    c:"s"},
+    {w:"bit",    ipa:"bɪt",    c:"b"},
+    {w:"pin",    ipa:"pɪn",    c:"p"},
+    {w:"lip",    ipa:"lɪp",    c:"l"},
+    {w:"ship",   ipa:"ʃɪp",    c:"ʃ"},
+    {w:"fish",   ipa:"fɪʃ",    c:"f"},
+    {w:"six",    ipa:"sɪks",   c:"s"},
+    {w:"win",    ipa:"wɪn",    c:"w"},
+    {w:"milk",   ipa:"mɪlk",   c:"m"},
+    {w:"big",    ipa:"bɪɡ",    c:"b"},
+    {w:"kid",    ipa:"kɪd",    c:"k"},
+    {w:"tip",    ipa:"tɪp",    c:"t"},
+    {w:"dish",   ipa:"dɪʃ",    c:"d"},
+    {w:"gift",   ipa:"ɡɪft",   c:"ɡ"},
+    {w:"sink",   ipa:"sɪŋk",   c:"s"},
+    {w:"chips",  ipa:"tʃɪps",  c:"tʃ"},
+    {w:"his",    ipa:"hɪz",    c:"h"},
+    {w:"king",   ipa:"kɪŋ",    c:"k"},
+    {w:"rich",   ipa:"rɪtʃ",   c:"r"},
+    {w:"thin",   ipa:"θɪn",    c:"θ"},
+    {w:"live",   ipa:"lɪv",    c:"l"},
+    {w:"pick",   ipa:"pɪk",    c:"p"},
+    {w:"fill",   ipa:"fɪl",    c:"f"},
+    {w:"film",   ipa:"fɪlm",   c:"f"},
+    {w:"minute", ipa:"mɪnɪt",  c:"m"}
+  ];
+
+  var VOWELS = ["ɪ","iː","e","æ","ʌ","ɒ"];
+  var CONSONANTS = ["p","b","t","d","k","ɡ","f","v","s","z","m","n","l","r","h","w","ʃ","tʃ","θ","dʒ"];
+  var TEST_LEN = 8;
+  var SET_LEN = 10;
+
+  var state = {
+    tab:"learn",
+    sound:"ɪ",
+    practice:{i:0, right:0, answered:0, total:SET_LEN, weak:null, q:null, picked:null, locked:false},
+    test:{i:0, right:0, wrong:0, total:TEST_LEN, q:null, picked:null, misses:[], running:false}
+  };
+
+  function $(id){return document.getElementById(id);}
+  function show(el,on){ el.classList.toggle("hidden", !on); }
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+
+  /* ---------- speech ---------- */
+  var voices = [];
+  function loadVoices(){
+    if(!("speechSynthesis" in window)) return;
+    voices = window.speechSynthesis.getVoices() || [];
+  }
+  if("speechSynthesis" in window){
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  function speak(text, rate){
+    if(!("speechSynthesis" in window)) { toast("This browser has no voice for sounds."); return; }
+    try{
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = rate || 0.82;
+      u.pitch = 1;
+      var v = voices.filter(function(x){return /en[-_]US/i.test(x.lang);})[0]
+           || voices.filter(function(x){return /^en/i.test(x.lang);})[0];
+      if(v) u.voice = v;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------- toast ---------- */
+  var toastT = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ t.classList.remove("on"); }, 2200);
+  }
+
+  /* ---------- tabs ---------- */
+  function setTab(name){
+    state.tab = name;
+    ["learn","practice","test"].forEach(function(k){
+      $("panel-"+k).classList.toggle("on", k===name);
+      $("tab-"+k).classList.toggle("on", k===name);
+    });
+    window.scrollTo({top:0, behavior:"smooth"});
+    if(name==="practice" && !state.practice.q) startSet(state.practice.weak);
+  }
+  $("tab-learn").onclick = function(){ setTab("learn"); };
+  $("tab-practice").onclick = function(){ setTab("practice"); };
+  $("tab-test").onclick = function(){ setTab("test"); };
+
+  /* ---------- learn: chips ---------- */
+  var chips = $("chips");
+  SOUNDS.forEach(function(snd){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (snd.ready ? " ready" : " locked") + (snd.s===state.sound && snd.ready ? " active" : "");
+    b.innerHTML = '<span class="dot"></span>/' + snd.s + '/';
+    b.setAttribute("aria-label", "sound " + snd.s + (snd.ready ? "" : ", coming soon"));
+    b.onclick = function(){
+      if(!snd.ready){
+        toast("Not built yet. Only /ɪ/ is ready.");
+        return;
+      }
+      state.sound = snd.s;
+      [].forEach.call(chips.children, function(c){ c.classList.remove("active"); });
+      b.classList.add("active");
+      show($("sound-ready"), true);
+      show($("sound-soon"), false);
+      window.scrollTo({top:0, behavior:"smooth"});
+    };
+    chips.appendChild(b);
+  });
+
+  // three words
+  var WORDS = [
+    {w:"it",  ipa:"/ɪt/"},
+    {w:"him", ipa:"/hɪm/"},
+    {w:"rib", ipa:"/rɪb/"}
+  ];
+  var wordBox = $("words");
+  WORDS.forEach(function(o){
+    var d = document.createElement("div");
+    d.className = "word";
+    d.innerHTML = '<span class="w">' + o.w + '</span><span class="ipa">' + o.ipa + '</span>';
+    var p = document.createElement("button");
+    p.type = "button";
+    p.className = "play";
+    p.textContent = "▶";
+    p.setAttribute("aria-label", "Hear " + o.w);
+    p.onclick = function(){ speak(o.w, 0.8); };
+    d.appendChild(p);
+    wordBox.appendChild(d);
+  });
+  $("play-sound").onclick = function(){ speak("it", 0.78); };
+  $("open-ready").onclick = function(){
+    show($("sound-ready"), true); show($("sound-soon"), false);
+  };
+  $("go-practice").onclick = function(){ state.practice.weak = null; startSet(null); setTab("practice"); };
+  $("go-test").onclick = function(){ setTab("test"); };
+
+  /* ---------- question builders ---------- */
+  function pickWord(needConsonant, used, weak){
+    var pool = BANK.filter(function(x){
+      if(needConsonant && !x.c) return false;
+      if(weak && weak.length && weak.indexOf("ɪ") === -1) return false;
+      return true;
+    });
+    if(!pool.length) pool = BANK.slice();
+    var fresh = pool.filter(function(x){ return used.indexOf(x.w) === -1; });
+    if(fresh.length) pool = fresh;
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+
+  // type "single": tap the vowel. type "double": tap consonant then vowel.
+  function makeQuestion(type, used, weak){
+    var word = pickWord(type==="double", used || [], weak || null);
+    var q = {type:type, word:word, picked:[], stage:0};
+    var vowels = shuffle(VOWELS.filter(function(v){return v!=="ɪ";})).slice(0,5).concat(["ɪ"]);
+    q.vowels = shuffle(vowels);
+    if(type==="double"){
+      var cons = [word.c].concat(shuffle(CONSONANTS.filter(function(c){return c!==word.c;})).slice(0,7));
+      q.cons = shuffle(cons);
+    }
+    return q;
+  }
+
+  function answerText(q){
+    return q.type==="double" ? "/" + q.word.c + "ɪ/" : "/ɪ/";
+  }
+
+  /* ---------- keys rendering ---------- */
+  function renderKeys(host, q, onTap){
+    host.innerHTML = "";
+    if(q.type==="double"){
+      var l1 = document.createElement("div");
+      l1.className = "label";
+      l1.textContent = "1. the first consonant";
+      host.appendChild(l1);
+      var g1 = document.createElement("div");
+      g1.className = "keygrid c";
+      q.cons.forEach(function(c){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "key"; b.textContent = "/" + c + "/";
+        b.dataset.kind = "c"; b.dataset.val = c;
+        b.onclick = function(){ onTap("c", c, b); };
+        g1.appendChild(b);
+      });
+      host.appendChild(g1);
+
+      var l2 = document.createElement("div");
+      l2.className = "label";
+      l2.textContent = "2. then the vowel";
+      host.appendChild(l2);
+      var g2 = document.createElement("div");
+      g2.className = "keygrid v";
+      q.vowels.forEach(function(v){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "key"; b.textContent = "/" + v + "/";
+        b.dataset.kind = "v"; b.dataset.val = v;
+        b.onclick = function(){ onTap("v", v, b); };
+        g2.appendChild(b);
+      });
+      host.appendChild(g2);
+    } else {
+      var l = document.createElement("div");
+      l.className = "label";
+      l.textContent = "tap the vowel you hear";
+      host.appendChild(l);
+      var g = document.createElement("div");
+      g.className = "keygrid v";
+      q.vowels.forEach(function(v){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "key"; b.textContent = "/" + v + "/";
+        b.dataset.kind = "v"; b.dataset.val = v;
+        b.onclick = function(){ onTap("v", v, b); };
+        g.appendChild(b);
+      });
+      host.appendChild(g);
+    }
+  }
+
+  /* ---------- PRACTICE ---------- */
+  function startSet(weak){
+    var p = state.practice;
+    p.i = 0; p.right = 0; p.answered = 0; p.total = SET_LEN; p.weak = weak || null; p.locked = false;
+    p.used = [];
+    show($("p-drill"), true); show($("p-done"), false);
+    $("p-round").textContent = "Round 1 of " + p.total;
+    $("p-score").textContent = "0 right";
+    $("p-fb").className = "feedback";
+    nextPractice();
+  }
+
+  function nextPractice(){
+    var p = state.practice;
+    if(p.i >= p.total){ finishSet(); return; }
+    var type = (p.i % 2 === 0) ? "single" : "double";
+    p.q = makeQuestion(type, p.used, p.weak);
+    p.used.push(p.q.word.w);
+    p.picked = [];
+    p.locked = false;
+    $("p-round").textContent = "Round " + (p.i+1) + " of " + p.total;
+    $("p-q").textContent = type==="double"
+      ? "Tap the two sounds at the start of this word"
+      : "Tap the vowel sound in this word";
+    $("p-word").innerHTML = p.q.word.w + (type==="double" ? '<small id="p-tap">consonant, then vowel</small>' : '');
+    $("p-fb").className = "feedback";
+    renderKeys($("p-keys"), p.q, onPracticeTap);
+  }
+
+  function onPracticeTap(kind, val, btn){
+    var p = state.practice;
+    if(p.locked || !p.q) return;
+    var q = p.q;
+    if(kind==="c"){
+      if(q.stage!==0) return;
+      [].forEach.call($("p-keys").querySelectorAll('.key[data-kind="c"]'), function(b){ b.classList.remove("sel"); });
+      btn.classList.add("sel");
+      p.picked[0] = val;
+      q.stage = 1;
+      return;
+    }
+    // vowel tap
+    if(q.type==="double"){
+      if(q.stage!==1){ $("p-fb").className = "feedback no"; $("p-fb").textContent = "Pick the consonant first."; return; }
+      p.picked[1] = val;
+      var okDouble = (p.picked[0]===q.word.c && val==="ɪ");
+      finishPracticeRound(okDouble, btn);
+      return;
+    }
+    var ok = (val === "ɪ");
+    finishPracticeRound(ok, btn);
+  }
+
+  function finishPracticeRound(ok, btn){
+    var p = state.practice;
+    p.locked = true;
+    p.answered++;
+    if(ok){
+      p.right++;
+      btn.classList.add("good");
+      $("p-fb").className = "feedback ok";
+      $("p-fb").innerHTML = "Right. <span class='ipa'>" + p.q.word.w + " " + "/" + p.q.word.ipa + "/</span>";
+    } else {
+      btn.classList.add("bad");
+      $("p-fb").className = "feedback no";
+      $("p-fb").innerHTML = "Not quite. <b>" + p.q.word.w + "</b> is <span class='ipa'>/" + p.q.word.ipa + "/</span>. You need <span class='ipa'>" + answerText(p.q) + "</span>.";
+      var good = $("p-keys").querySelector('.key[data-kind="v"][data-val="ɪ"]');
+      if(good) good.classList.add("good");
+    }
+    $("p-score").textContent = p.right + " right of " + p.answered;
+    speak(p.q.word.w, 0.8);
+    p.i++;
+    setTimeout(function(){
+      if(state.tab==="practice") nextPractice();
+      else { p.i = p.i; }
+    }, ok ? 950 : 1900);
+  }
+
+  function finishSet(){
+    var p = state.practice;
+    show($("p-drill"), false); show($("p-done"), true);
+    $("p-done-line").textContent = "You got " + p.right + " of " + p.total + " right.";
+    p.q = null;
+  }
+  $("p-play").onclick = function(){ if(state.practice.q) speak(state.practice.q.word.w, 0.78); };
+  $("p-again").onclick = function(){ startSet(state.practice.weak); };
+  $("p-back").onclick = function(){ setTab("learn"); };
+
+  /* ---------- TEST ---------- */
+  function startTest(){
+    var t = state.test;
+    t.i = 0; t.right = 0; t.wrong = 0; t.misses = []; t.used = []; t.running = true;
+    show($("t-intro"), false); show($("t-results"), false); show($("t-run"), true);
+    nextTestQuestion();
+  }
+
+  function nextTestQuestion(){
+    var t = state.test;
+    if(t.i >= t.total){ finishTest(); return; }
+    var type = (t.i % 2 === 0) ? "single" : "double";
+    t.q = makeQuestion(type, t.used, null);
+    t.used.push(t.q.word.w);
+    t.picked = [];
+    t.locked = false;
+    $("t-prog").textContent = "Question " + (t.i+1) + " of " + t.total;
+    $("t-mode").textContent = type==="double" ? "Two sounds" : "One sound";
+    $("t-q").textContent = type==="double" ? "Tap the two sounds at the start of this word" : "Tap the vowel sound in this word";
+    $("t-word").innerHTML = t.q.word.w + (type==="double" ? '<small id="t-tap">consonant, then vowel</small>' : '');
+    renderKeys($("t-keys"), t.q, onTestTap);
+  }
+
+  function onTestTap(kind, val, btn){
+    var t = state.test;
+    if(t.locked || !t.q) return;
+    var q = t.q;
+    if(kind==="c"){
+      if(q.stage!==0) return;
+      [].forEach.call($("t-keys").querySelectorAll('.key[data-kind="c"]'), function(b){ b.classList.remove("sel"); });
+      btn.classList.add("sel");
+      t.picked[0] = val; q.stage = 1;
+      return;
+    }
+    var ok;
+    if(q.type==="double"){
+      if(q.stage!==1){ toast("Pick the consonant first."); return; }
+      t.picked[1] = val;
+      ok = (t.picked[0]===q.word.c && val==="ɪ");
+    } else {
+      ok = (val==="ɪ");
+    }
+    t.locked = true;
+    btn.classList.add("sel");
+    if(ok){ t.right++; } else {
+      t.wrong++;
+      t.misses.push({w:q.word.w, ipa:q.word.ipa, ans:answerText(q)});
+    }
+    t.i++;
+    setTimeout(function(){
+      if(state.tab==="test") nextTestQuestion();
+    }, 220);
+  }
+
+  function finishTest(){
+    var t = state.test;
+    t.running = false;
+    show($("t-run"), false); show($("t-results"), true);
+    var total = t.total;
+    var pct = Math.round((t.right/total)*100);
+    $("t-pct").textContent = pct + "%";
+    $("t-of").textContent = t.right + " of " + total;
+    $("t-ring").style.setProperty("--p", pct + "%");
+    $("t-right").textContent = t.right;
+    $("t-wrong").textContent = t.wrong;
+
+    var ul = $("t-missed");
+    ul.innerHTML = "";
+    if(t.misses.length === 0){
+      $("t-missed-title").textContent = "Nothing missed";
+      var li = document.createElement("li");
+      li.innerHTML = "<span>Clean sheet. Every sound was right.</span>";
+      ul.appendChild(li);
+      $("t-drill").textContent = "Practice this sound again";
+    } else {
+      $("t-missed-title").textContent = "Sounds to drill";
+      var bySound = {};
+      t.misses.forEach(function(m){ bySound[m.ans] = (bySound[m.ans]||0)+1; });
+      Object.keys(bySound).forEach(function(k){
+        var li = document.createElement("li");
+        li.innerHTML = "<span>" + k + "</span><span class='ipa'>" + bySound[k] + (bySound[k]>1?" misses":" miss") + "</span>";
+        ul.appendChild(li);
+      });
+      t.misses.slice(0,4).forEach(function(m){
+        var li = document.createElement("li");
+        li.innerHTML = "<span>" + m.w + "</span><span class='ipa'>/" + m.ipa + "/</span>";
+        ul.appendChild(li);
+      });
+      $("t-drill").textContent = "Drill what I missed";
+    }
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  $("t-start").onclick = function(){ startTest(); };
+  $("t-retake").onclick = function(){ startTest(); };
+  $("t-drill").onclick = function(){
+    state.practice.weak = ["ɪ"];
+    startSet(["ɪ"]);
+    setTab("practice");
+    toast("Drilling /ɪ/");
+  };
+  $("t-back").onclick = function(){ setTab("learn"); };
+  $("t-play").onclick = function(){ if(state.test.q) speak(state.test.q.word.w, 0.78); };
+
+  /* ---------- first paint ---------- */
+  show($("sound-ready"), true);
+  show($("sound-soon"), false);
+})();
+</script>
+</body>
+</html>
